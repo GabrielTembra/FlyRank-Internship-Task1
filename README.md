@@ -1,8 +1,7 @@
 # Task API
 
-A small in-memory to-do list API built with **Python + FastAPI**, for the FlyRank Internship Backend Track — Week 2, Assignment A1.
+A small in-memory to-do list API built with **Python + FastAPI** — FlyRank Internship, Backend Track, Week 2, Assignment A1.
 
-Data lives only in memory — it resets every time the server restarts (see "The mortality experiment" below).
 
 ## Run it
 
@@ -27,7 +26,9 @@ Server starts at `http://localhost:8000`. Interactive Swagger docs at `http://lo
 | GET | `/stats` | `{ "total", "done", "open" }` | 200 | — |
 | POST | `/reset` | Restore the 3 seed tasks | 200 | — |
 
-## Example
+Every error comes back as JSON with a `detail` field, e.g. `{"detail": "Task 99 not found"}` — that's FastAPI's default error shape, and it's what you'll see if you fire a bad request at any endpoint above.
+
+## Example (real curl output)
 
 ```bash
 $ curl -i -X POST http://localhost:8000/tasks -H "Content-Type: application/json" -d '{"title":"Buy milk"}'
@@ -37,23 +38,32 @@ content-type: application/json
 {"id":4,"title":"Buy milk","done":false}
 ```
 
+```bash
+$ curl -i http://localhost:8000/tasks/99
+HTTP/1.1 404 Not Found
+content-type: application/json
+
+{"detail":"Task 99 not found"}
+```
+
+```bash
+$ curl -i -X POST http://localhost:8000/tasks -H "Content-Type: application/json" -d '{}'
+HTTP/1.1 400 Bad Request
+content-type: application/json
+
+{"detail":"title is required and cannot be empty"}
+```
+
 ## Swagger UI
 
-Screenshot: *(add yours here after running `uvicorn main:app --reload` and opening `/docs`)*.
-
-## The mortality experiment
-
-Create a few tasks, restart the server (`Ctrl+C` then `uvicorn main:app --reload` again), then `GET /tasks`.
-
-*(Fill in after you run it: you'll see only the 3 seed tasks — everything you created is gone, because the task list is a Python variable that only exists while the process is running. This is exactly why Week 3 introduces a database: memory dies with the process, a database doesn't.)*
-
-## AI vs me
-
-*(Optional Stage 7 — do this yourself: write your own prompt from memory asking an AI to build this same API, generate its version into an `ai-version/` folder, run your Stage 4 curl checkpoints against it, `git diff --no-index` the two, and note at least 3 concrete differences here — what it did better, what it got wrong, what your prompt forgot to specify.)*
+*(TODO: run `uvicorn main:app --reload`, open `http://localhost:8000/docs`, run the full CRUD cycle with "Try it out", and drop your screenshot here before you push. This is a required checkpoint — don't skip it.)*
 
 ## Notes on this build
 
 - Lane: Python / FastAPI (Swagger UI comes free at `/docs`, no extra setup).
-- Validation: `POST`/`PUT` reject a missing or empty `title` with `400` and a JSON `{"error": ...}`-style detail.
-- Extras implemented: filtering (`?done=`), search (`?search=`), `/stats`, `/reset`.
-- Not yet done (needs you): push to a public GitHub repo with ≥6 commits (one per stage), paste a real `curl -i` output and Swagger screenshot above, and do Stage 7 (AI rematch) if you want the bonus.
+- Validation: `POST`/`PUT` reject a missing or empty `title` with `400`.
+- Extras implemented beyond the core spec: filtering (`?done=`), search (`?search=`), `/stats`, `/reset`.
+- Known gap: the assignment's checkpoint examples show errors as `{"error": "..."}`; this build uses FastAPI's default `{"detail": "..."}` shape instead. Functionally equivalent, but worth knowing if you're comparing against the spec literally.
+
+---
+Gabriel Tembra Gomes de Oliveira — FlyRank Internship, Backend Track
